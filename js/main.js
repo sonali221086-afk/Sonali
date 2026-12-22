@@ -68,10 +68,15 @@ document.getElementById('form').onsubmit=function(e){
   .catch(function(){s.textContent='Could not send your message. Please try again.'});
 };
 
-// WhatsApp button: shown only when a number is set in the database
-fetch('/api/settings').then(function(r){return r.ok?r.json():{}}).then(function(c){
-  if(!c.whatsapp)return;
+// WhatsApp button: uses /api/settings when available, otherwise the fallback number below
+var WA_FALLBACK='917044087250';
+(function(){
   var a=document.getElementById('wa');
-  a.href='https://wa.me/'+c.whatsapp+'?text='+encodeURIComponent('Hi Fieldnote, I have a question.');
-  a.hidden=false;
-}).catch(function(){});
+  function show(n){
+    if(!/^\d{8,15}$/.test(n||''))return;
+    a.href='https://wa.me/'+n+'?text='+encodeURIComponent('Hi Fieldnote, I have a question.');
+    a.hidden=false;
+  }
+  show(WA_FALLBACK);
+  fetch('/api/settings').then(function(r){return r.ok?r.json():{}}).then(function(c){show(c.whatsapp||WA_FALLBACK)}).catch(function(){});
+})();
