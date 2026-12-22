@@ -77,3 +77,8 @@ input[aria-invalid="true"],textarea[aria-invalid="true"]{border-color:#c0392b}
 footer{background:var(--ink);color:#b9cdca;padding:32px 0;font-size:.95rem}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* WhatsApp button */
+.wa{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:30;width:56px;height:56px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.3);transition:transform .15s}
+.wa[hidden]{display:none}
+.wa:hover{transform:scale(1.08)}

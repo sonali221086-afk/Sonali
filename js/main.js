@@ -67,3 +67,11 @@ document.getElementById('form').onsubmit=function(e){
   .then(function(r){if(!r.ok)throw 0;s.textContent='Message sent. We\u2019ll reply within one working day.';form.reset()})
   .catch(function(){s.textContent='Could not send your message. Please try again.'});
 };
+
+// WhatsApp button: shown only when a number is set in the database
+fetch('/api/settings').then(function(r){return r.ok?r.json():{}}).then(function(c){
+  if(!c.whatsapp)return;
+  var a=document.getElementById('wa');
+  a.href='https://wa.me/'+c.whatsapp+'?text='+encodeURIComponent('Hi Fieldnote, I have a question.');
+  a.hidden=false;
+}).catch(function(){});
