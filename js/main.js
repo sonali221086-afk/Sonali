@@ -20,12 +20,15 @@ function render(f){
   grid.innerHTML='';
   products.filter(function(x){return f==='all'||x.t===f}).forEach(function(x){
     var li=document.createElement('article');li.className='item';
-    li.innerHTML='<div class="bag">'+x.n+'</div><h3>'+x.n+'</h3><p>'+x.o+'. '+x.d+'</p><div class="foot"><span class="price">$'+x.p+'</span><button class="btn">Add to basket</button></div>';
+    li.innerHTML='<div class="bag">'+esc(x.n)+'</div><h3>'+esc(x.n)+'</h3><p>'+esc(x.o)+'. '+esc(x.d)+'</p><div class="foot"><span class="price">$'+Number(x.p)+'</span><button class="btn">Add to basket</button></div>';
     li.querySelector('button').onclick=function(){count++;cEl.textContent=count};
     grid.appendChild(li);
   });
 }
-render('all');
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+fetch('/api/products').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(rows){
+  if(rows.length)products=rows.map(function(x){return{n:x.name,o:x.origin,d:x.description,p:x.price,t:x.type}});
+}).catch(function(){}).then(function(){render('all')});
 document.querySelectorAll('.chip').forEach(function(c){
   c.onclick=function(){
     document.querySelectorAll('.chip').forEach(function(o){o.setAttribute('aria-pressed',o===c)});
@@ -55,5 +58,12 @@ document.getElementById('form').onsubmit=function(e){
     if(bad)ok=false;
   });
   var s=document.getElementById('status');
-  if(ok){s.textContent='Message sent. We\u2019ll reply within one working day.';this.reset()}else{s.textContent=''}
+  if(!ok){s.textContent='';return}
+  var form=this;s.textContent='Sending\u2026';
+  fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    name:document.getElementById('name').value.trim(),
+    email:document.getElementById('email').value.trim(),
+    message:document.getElementById('msg').value.trim()})})
+  .then(function(r){if(!r.ok)throw 0;s.textContent='Message sent. We\u2019ll reply within one working day.';form.reset()})
+  .catch(function(){s.textContent='Could not send your message. Please try again.'});
 };
