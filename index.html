@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fieldnote Roasters</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700&family=Instrument+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <nav class="wrap" aria-label="Main">
+    <a class="brand" href="#top" aria-label="Fieldnote Roasters home">
+      <!-- Logo: replace assets/logo.svg with your own file -->
+      <img id="logo" src="assets/logo.svg" alt="" hidden>
+      <svg id="logo-fallback" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#12343b"/><ellipse cx="20" cy="20" rx="8" ry="11.5" transform="rotate(35 20 20)" fill="#e0a526"/><path d="M14 28.5C19 24 21 16 26 11.5" fill="none" stroke="#12343b" stroke-width="1.8" stroke-linecap="round"/><path d="M20.6 19.6C20 15.5 23 13.5 27 13.8C27.2 17.6 24.4 20 20.6 19.6Z" fill="#2f6f73"/></svg>
+      <span>Fieldnote</span>
+    </a>
+    <ul class="links" id="links">
+      <li><a href="#shop">Coffee</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="tools">
+      <button class="icon-btn" id="theme" aria-label="Switch theme">Theme</button>
+      <button class="icon-btn" id="cart" aria-label="Bags in your basket">Basket: <span id="count">0</span></button>
+      <button class="icon-btn" id="menu" aria-expanded="false" aria-controls="links">Menu</button>
+    </div>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <h1>Coffee roasted in small batches, shipped within days.</h1>
+      <p>We buy from farms we can name, roast twice a week, and send every bag with the harvest date on it.</p>
+      <div class="row">
+        <a class="btn alt" href="#shop">Shop coffee</a>
+        <a class="btn ghost" href="#about">How we roast</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="shop">
+    <div class="wrap">
+      <h2>This week's coffees</h2>
+      <p class="lead">Every bag is 250 g of whole beans. Filter by how you brew.</p>
+      <div class="filters" role="group" aria-label="Filter by brew method">
+        <button class="chip" aria-pressed="true" data-f="all">All</button>
+        <button class="chip" aria-pressed="false" data-f="filter">Filter</button>
+        <button class="chip" aria-pressed="false" data-f="espresso">Espresso</button>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section id="about" class="about">
+    <div class="wrap cols">
+      <div>
+        <h2>Roasted by two people, not a plant.</h2>
+        <p class="lead">Fieldnote started in a garage and moved into a small unit with a single 5 kg roaster. We keep it small so every batch gets tasted before it ships.</p>
+        <a class="btn" href="#contact">Ask us about wholesale</a>
+      </div>
+      <ul class="facts">
+        <li><strong>Roasted to order.</strong> Beans leave us within 3 days of roasting.</li>
+        <li><strong>Traceable.</strong> Each bag lists the farm, altitude and harvest.</li>
+        <li><strong>Recyclable bags.</strong> Post them back and we'll reuse the box.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <h2>Get in touch</h2>
+      <p class="lead">Questions about an order or a wholesale account? We reply within one working day.</p>
+      <form id="form" novalidate>
+        <label>Name<input id="name" name="name" autocomplete="name"><span class="err" id="e-name"></span></label>
+        <label>Email<input id="email" name="email" type="email" autocomplete="email"><span class="err" id="e-email"></span></label>
+        <label>Message<textarea id="msg" name="msg" rows="4"></textarea><span class="err" id="e-msg"></span></label>
+        <button class="btn" type="submit">Send message</button>
+        <p id="status" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Fieldnote Roasters</span>
+    <span>hello@fieldnote.example</span>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>
