@@ -6,10 +6,10 @@ Static frontend + Vercel serverless API + Supabase (Postgres + Storage) + admin 
 1. Supabase: create a project, open SQL Editor, run `supabase/schema.sql`, then `supabase/admin.sql`.
 2. Supabase: Project Settings > API. Copy the Project URL and the `service_role` key.
 3. Push this folder to GitHub, import it in Vercel (Framework Preset: Other, no build command).
-4. Vercel: Settings > Environment Variables. Add all of these, then redeploy:
+4. Vercel: Settings > Environment Variables. Add all of these, then **redeploy** (Deployments > latest > Redeploy). Variables only apply to new deployments:
    - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
    - `ADMIN_USER` (your login ID), `ADMIN_PASSWORD`
-   - `ADMIN_SESSION_SECRET` (random, 32+ characters: `openssl rand -hex 32`)
+   - `ADMIN_SESSION_SECRET` (any random text, longer is better: `openssl rand -hex 32`)
 5. Open `https://your-site.vercel.app/admin` and sign in.
 
 ## Dashboard

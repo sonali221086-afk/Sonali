@@ -5,7 +5,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // GET = am I signed in? POST = sign in. DELETE = sign out.
 module.exports = async (req, res) => {
   if (!auth.configured()) {
-    return res.status(500).json({ error: 'Admin is not configured. Set the environment variables in Vercel.' });
+    return res.status(500).json({ error: auth.configError() });
   }
   if (req.method === 'GET') return res.status(200).json({ authenticated: auth.isAdmin(req) });
 
