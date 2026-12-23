@@ -68,15 +68,23 @@ document.getElementById('form').onsubmit=function(e){
   .catch(function(){s.textContent='Could not send your message. Please try again.'});
 };
 
-// WhatsApp button: uses /api/settings when available, otherwise the fallback number below
-var WA_FALLBACK='917044087250';
-(function(){
-  var a=document.getElementById('wa');
-  function show(n){
-    if(!/^\d{8,15}$/.test(n||''))return;
-    a.href='https://wa.me/'+n+'?text='+encodeURIComponent('Hi Fieldnote, I have a question.');
-    a.hidden=false;
+// Site content + WhatsApp from the admin dashboard (the text in the HTML is the fallback)
+var WA_FALLBACK = '917044087250';
+(function () {
+  var a = document.getElementById('wa');
+  function show(n, msg) {
+    if (!/^\d{8,15}$/.test(n || '')) return;
+    a.href = 'https://wa.me/' + n + '?text=' + encodeURIComponent(msg || 'Hi Fieldnote, I have a question.');
+    a.hidden = false;
   }
-  show(WA_FALLBACK);
-  fetch('/api/settings').then(function(r){return r.ok?r.json():{}}).then(function(c){show(c.whatsapp||WA_FALLBACK)}).catch(function(){});
+  show(WA_FALLBACK, 'Hi Fieldnote, I have a question.');
+  fetch('/api/settings').then(function (r) { return r.ok ? r.json() : {}; }).then(function (c) {
+    if (c.text) Object.keys(c.text).forEach(function (k) {
+      var el = document.querySelector('[data-k="' + k + '"]');
+      if (el) el.textContent = c.text[k];
+    });
+    var t = c.text || {};
+    if (t.footer_email) document.getElementById('footer-email').textContent = t.footer_email;
+    show(c.whatsapp || WA_FALLBACK, t.whatsapp_message || 'Hi Fieldnote, I have a question.');
+  }).catch(function () {});
 })();

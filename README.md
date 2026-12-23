@@ -1,20 +1,24 @@
 # Fieldnote Roasters
 
-Static frontend + Vercel serverless API + Supabase (Postgres).
+Static frontend + Vercel serverless API + Supabase (Postgres + Storage) + admin dashboard at /admin.
 
 ## Setup
-1. Supabase: create a project, open SQL Editor, run `supabase/schema.sql` and `supabase/settings.sql`.
-2. Supabase: Table Editor > `settings` > `whatsapp_number`, set your number with country code (digits only, e.g. `919876543210`) to override the fallback in `js/main.js`. Leave it blank to use the fallback number.
-3. Supabase: Project Settings > API. Copy the Project URL and the `service_role` key.
-4. Push this folder to GitHub, import it in Vercel (Framework Preset: Other, no build command).
-5. Vercel: Settings > Environment Variables. Add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, then redeploy.
+1. Supabase: create a project, open SQL Editor, run `supabase/schema.sql`, then `supabase/admin.sql`.
+2. Supabase: Project Settings > API. Copy the Project URL and the `service_role` key.
+3. Push this folder to GitHub, import it in Vercel (Framework Preset: Other, no build command).
+4. Vercel: Settings > Environment Variables. Add all of these, then redeploy:
+   - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
+   - `ADMIN_USER` (your login ID), `ADMIN_PASSWORD`
+   - `ADMIN_SESSION_SECRET` (random, 32+ characters: `openssl rand -hex 32`)
+5. Open `https://your-site.vercel.app/admin` and sign in.
 
-## Local test
-npm i -g vercel && npm install && cp .env.example .env.local (fill in) && vercel dev
+## Dashboard
+- Content: every text on the site, the logo, footer and WhatsApp number. Empty field = default text.
+- Products: add, edit, hide or delete coffees.
+- Messages: contact form submissions.
+
+To change the admin ID or password, edit the Vercel variables and redeploy. This signs everyone out.
 
 ## API
-- GET  /api/products  -> active products
-- GET  /api/settings  -> public settings (`whatsapp` number, or `null`)
-- POST /api/contact   -> { name, email, message } saved to `messages`
-
-Read messages in Supabase: Table Editor > messages.
+Public: GET /api/products, GET /api/settings, POST /api/contact
+Admin (cookie login required): /api/admin/session, content, products, messages, upload

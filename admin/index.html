@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin</title>
+<style>
+:root{--ink:#12343b;--paper:#eef2ee;--surface:#fff;--accent:#e0a526;--accent-2:#2f6f73;--text:#12343b;--muted:#4d6468;--line:#c9d6d2;--bad:#c0392b;color-scheme:light}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--text);font:400 1rem/1.5 system-ui,sans-serif}
+[hidden]{display:none!important}
+h1,h2,h3{line-height:1.2}
+h2{margin-bottom:16px}
+h3{margin:24px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--accent)}
+.card{max-width:380px;margin:12vh auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:28px}
+.card h1{margin-bottom:16px}
+form{display:grid;gap:14px}
+label{display:grid;gap:4px;font-weight:600;font-size:.95rem}
+input,textarea,select{font:inherit;font-weight:400;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:10px;width:100%}
+button,.btn{font:600 .95rem system-ui;background:var(--ink);color:#fff;border:0;border-radius:4px;padding:10px 16px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{background:var(--accent-2)}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+button.danger{background:var(--bad)}
+button.small{padding:6px 10px;font-size:.85rem}
+.msg{min-height:1.4em;font-weight:600;color:var(--accent-2)}
+.msg.err{color:var(--bad)}
+header{background:var(--ink);color:#fff;padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header button,header .btn{background:transparent;border:1px solid #4d6f74;color:#fff}
+header button[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+main{max-width:860px;margin:0 auto;padding:24px 20px 80px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px;margin-bottom:20px}
+.hint{color:var(--muted);font-size:.9rem;margin-bottom:8px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.row{grid-template-columns:1fr}}
+.checks{display:flex;align-items:center;gap:8px;font-weight:600}
+.checks input{width:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:.95rem}
+td.act{white-space:nowrap}
+.mitem{border-bottom:1px solid var(--line);padding:12px 0}
+.mitem small{color:var(--muted)}
+.mitem p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.logo-prev{max-height:64px;max-width:160px;margin-top:6px;background:#ddd;padding:4px;border-radius:4px}
+.savebar{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:12px 0;display:flex;gap:12px;align-items:center;margin-top:16px}
+</style>
+</head>
+<body>
+
+<main id="login" class="card">
+  <h1>Admin login</h1>
+  <form id="lf">
+    <label>User ID<input id="u" autocomplete="username" required></label>
+    <label>Password<input id="p" type="password" autocomplete="current-password" required></label>
+    <button type="submit">Sign in</button>
+    <p id="le" class="msg err" role="alert"></p>
+  </form>
+</main>
+
+<div id="app" hidden>
+  <header>
+    <strong>Fieldnote admin</strong>
+    <nav>
+      <button data-t="content" aria-current="true">Content</button>
+      <button data-t="products">Products</button>
+      <button data-t="messages">Messages</button>
+      <a class="btn" href="/" target="_blank" rel="noopener">View site</a>
+      <button id="out">Log out</button>
+    </nav>
+  </header>
+  <main>
+    <section id="t-content">
+      <h2>Website content</h2>
+      <p class="hint">Edit any text, then press Save. Changes appear on the site straight away. Leave a field empty to use the default text (shown in grey).</p>
+      <form id="cf" class="panel"></form>
+    </section>
+
+    <section id="t-products" hidden>
+      <h2>Products</h2>
+      <form id="pf" class="panel">
+        <h3 id="ptitle" style="margin-top:0">Add product</h3>
+        <input type="hidden" id="pid">
+        <div class="row">
+          <label>Name<input id="pn" maxlength="100" required></label>
+          <label>Origin<input id="po" maxlength="100" required></label>
+        </div>
+        <label>Description<textarea id="pd" rows="2" maxlength="300" required></textarea></label>
+        <div class="row">
+          <label>Price<input id="pp" type="number" min="0" step="0.01" required></label>
+          <label>Brew method<select id="pt"><option value="filter">Filter</option><option value="espresso">Espresso</option></select></label>
+        </div>
+        <label class="checks"><input id="pa" type="checkbox" checked> Show on website</label>
+        <div><button type="submit">Save product</button> <button type="button" class="ghost" id="pcancel" hidden>Cancel edit</button></div>
+        <p id="pm" class="msg" role="status"></p>
+      </form>
+      <div class="panel" style="overflow-x:auto">
+        <table><thead><tr><th>Name</th><th>Origin</th><th>Price</th><th>Type</th><th>Status</th><th></th></tr></thead><tbody id="plist"></tbody></table>
+      </div>
+    </section>
+
+    <section id="t-messages" hidden>
+      <h2>Contact messages</h2>
+      <div class="panel" id="mlist"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+var $=function(s){return document.querySelector(s)};
+function h(t,a,c){var e=document.createElement(t);for(var k in a||{})e[k]=a[k];[].concat(c||[]).forEach(function(x){e.append(x)});return e}
+function say(el,text,bad){el.textContent=text;el.className='msg'+(bad?' err':'')}
+
+// All admin calls go through here. A 401 sends you back to the login screen.
+function api(path,opt){
+  opt=opt||{};opt.credentials='same-origin';
+  opt.headers=Object.assign({'X-Requested-With':'admin'},opt.body?{'Content-Type':'application/json'}:{});
+  return fetch('/api/admin/'+path,opt).then(function(r){
+    return r.json().catch(function(){return{}}).then(function(d){
+      if(r.status===401&&path!=='session')show(false);
+      if(!r.ok)throw new Error(d.error||'Request failed');
+      return d;
+    });
+  });
+}
+function show(on){$('#login').hidden=on;$('#app').hidden=!on;if(on)tab('content')}
+
+// Login / logout
+$('#lf').onsubmit=function(e){
+  e.preventDefault();say($('#le'),'');
+  api('session',{method:'POST',body:JSON.stringify({username:$('#u').value,password:$('#p').value})})
+    .then(function(){$('#p').value='';show(true)})
+    .catch(function(x){say($('#le'),x.message,true)});
+};
+$('#out').onclick=function(){api('session',{method:'DELETE'}).then(function(){show(false)})};
+
+// Tabs
+function tab(n){
+  ['content','products','messages'].forEach(function(t){$('#t-'+t).hidden=t!==n});
+  document.querySelectorAll('header [data-t]').forEach(function(b){b.setAttribute('aria-current',b.dataset.t===n)});
+  if(n==='content')loadContent();if(n==='products')loadProducts();if(n==='messages')loadMessages();
+}
+document.querySelectorAll('header [data-t]').forEach(function(b){b.onclick=function(){tab(b.dataset.t)}});
+
+// ---- Content ----
+function loadContent(){
+  api('content').then(function(d){
+    var f=$('#cf'),g='',msg=h('p',{className:'msg',role:'status'});f.innerHTML='';
+    d.fields.forEach(function(x){
+      if(x.group!==g){g=x.group;f.append(h('h3',{textContent:g}))}
+      var inp=h(x.long?'textarea':'input',{id:'f_'+x.key,value:d.values[x.key]||'',maxLength:x.max,placeholder:x.def||''});
+      if(x.long)inp.rows=3;
+      var l=h('label',{},[x.label,inp]);
+      if(x.key==='logo_url'){
+        inp.placeholder='Upload an image below, or paste an image link';
+        var pv=h('img',{className:'logo-prev',alt:'Logo preview',hidden:!inp.value,src:inp.value||''});
+        var file=h('input',{type:'file',accept:'image/png,image/jpeg,image/webp,image/svg+xml'});
+        file.onchange=function(){
+          var fl=file.files[0];if(!fl)return;
+          if(fl.size>1000000){say(msg,'Logo must be under 1 MB',true);return}
+          var r=new FileReader();
+          r.onload=function(){
+            say(msg,'Uploading…');
+            api('upload',{method:'POST',body:JSON.stringify({type:fl.type,data:String(r.result).split(',')[1]})})
+              .then(function(u){inp.value=u.url;pv.src=u.url;pv.hidden=false;say(msg,'Logo uploaded. Press Save to apply it.')})
+              .catch(function(e){say(msg,e.message,true)});
+          };
+          r.readAsDataURL(fl);
+        };
+        l.append(file,pv);
+      }
+      f.append(l);
+    });
+    var save=h('button',{type:'submit',textContent:'Save changes'});
+    f.append(h('div',{className:'savebar'},[save,msg]));
+    f.onsubmit=function(e){
+      e.preventDefault();var values={};
+      d.fields.forEach(function(x){values[x.key]=$('#f_'+x.key).value});
+      say(msg,'Saving…');
+      api('content',{method:'PUT',body:JSON.stringify({values:values})})
+        .then(function(){say(msg,'Saved. The site is updated.')})
+        .catch(function(x){say(msg,x.message,true)});
+    };
+  }).catch(function(x){$('#cf').textContent=x.message});
+}
+
+// ---- Products ----
+function resetProduct(){
+  $('#pf').reset();$('#pid').value='';$('#ptitle').textContent='Add product';$('#pcancel').hidden=true;
+}
+$('#pcancel').onclick=function(){resetProduct();say($('#pm'),'')};
+function loadProducts(){
+  api('products').then(function(rows){
+    var b=$('#plist');b.innerHTML='';
+    rows.forEach(function(p){
+      var ed=h('button',{className:'small',textContent:'Edit'}),del=h('button',{className:'small danger',textContent:'Delete'});
+      ed.onclick=function(){
+        $('#pid').value=p.id;$('#pn').value=p.name;$('#po').value=p.origin;$('#pd').value=p.description;
+        $('#pp').value=p.price;$('#pt').value=p.type;$('#pa').checked=p.active;
+        $('#ptitle').textContent='Edit product';$('#pcancel').hidden=false;$('#pf').scrollIntoView({behavior:'smooth'});
+      };
+      del.onclick=function(){
+        if(!confirm('Delete "'+p.name+'"?'))return;
+        api('products?id='+p.id,{method:'DELETE'}).then(loadProducts).catch(function(x){say($('#pm'),x.message,true)});
+      };
+      b.append(h('tr',{},[h('td',{textContent:p.name}),h('td',{textContent:p.origin}),h('td',{textContent:'$'+p.price}),
+        h('td',{textContent:p.type}),h('td',{textContent:p.active?'Live':'Hidden'}),h('td',{className:'act'},[ed,' ',del])]));
+    });
+    if(!rows.length)b.append(h('tr',{},[h('td',{colSpan:6,textContent:'No products yet.'})]));
+  }).catch(function(x){say($('#pm'),x.message,true)});
+}
+$('#pf').onsubmit=function(e){
+  e.preventDefault();var id=$('#pid').value;
+  var body={name:$('#pn').value,origin:$('#po').value,description:$('#pd').value,price:$('#pp').value,type:$('#pt').value,active:$('#pa').checked};
+  if(id)body.id=Number(id);
+  api('products',{method:id?'PUT':'POST',body:JSON.stringify(body)})
+    .then(function(){resetProduct();say($('#pm'),'Saved. The site is updated.');loadProducts()})
+    .catch(function(x){say($('#pm'),x.message,true)});
+};
+
+// ---- Messages ----
+function loadMessages(){
+  api('messages').then(function(rows){
+    var box=$('#mlist');box.innerHTML='';
+    if(!rows.length)box.textContent='No messages yet.';
+    rows.forEach(function(m){
+      var del=h('button',{className:'small danger',textContent:'Delete'});
+      del.onclick=function(){
+        if(!confirm('Delete this message?'))return;
+        api('messages?id='+m.id,{method:'DELETE'}).then(loadMessages).catch(function(x){box.prepend(h('p',{className:'msg err',textContent:x.message}))});
+      };
+      box.append(h('div',{className:'mitem'},[
+        h('strong',{textContent:m.name+' '}),
+        h('a',{href:'mailto:'+m.email,textContent:m.email}),
+        h('br'),h('small',{textContent:new Date(m.created_at).toLocaleString()}),
+        h('p',{textContent:m.message}),del]));
+    });
+  }).catch(function(x){$('#mlist').textContent=x.message});
+}
+
+// Start: already signed in?
+api('session').then(function(d){show(!!d.authenticated)}).catch(function(x){show(false);say($('#le'),x.message,true)});
+</script>
+</body>
+</html>

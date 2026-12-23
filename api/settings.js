@@ -1,27 +1,27 @@
 const supabase = require('../lib/supabase');
+const FIELDS = require('../lib/content');
 
-// Public site settings. Currently only the WhatsApp number.
+// Public site content (only the keys listed in lib/content.js) + WhatsApp number.
 module.exports = async (req, res) => {
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { data, error } = await supabase
-    .from('settings')
-    .select('value')
-    .eq('key', 'whatsapp_number')
-    .maybeSingle();
-
+  const keys = FIELDS.map((f) => f.key);
+  const { data, error } = await supabase.from('settings').select('key, value').in('key', keys);
   if (error) {
     console.error(error);
     return res.status(500).json({ error: 'Could not load settings' });
   }
 
-  // Digits only, with country code (8 to 15 digits). Anything else hides the button.
-  const digits = String(data?.value || '').replace(/\D/g, '');
-  const whatsapp = digits.length >= 8 && digits.length <= 15 ? digits : null;
+  const content = {};
+  (data || []).forEach((r) => { if (r.value) content[r.key] = r.value; });
 
-  res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
-  return res.status(200).json({ whatsapp });
+  const digits = String(content.whatsapp_number || '').replace(/\D/g, '');
+  const whatsapp = digits.length >= 8 && digits.length <= 15 ? digits : null;
+  delete content.whatsapp_number;
+
+  res.setHeader('Cache-Control', 'no-store');
+  return res.status(200).json({ whatsapp, content });
 };
